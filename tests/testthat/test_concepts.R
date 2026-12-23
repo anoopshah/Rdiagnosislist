@@ -187,6 +187,33 @@ test_that('Concatenate SNOMEDconcept objects', {
 	expect_equal(c(hf, hf), hf2)
 })
 
+test_that('SNOMEDconcept S3 dispatch works without exported bit64 S3 methods', {
+	setDTthreads(threads = 1)
+	exports <- asNamespace('bit64')[['.__NAMESPACE__.']][['exports']]
+	syms <- c('as.data.frame.integer64', 'c.integer64', 'unique.integer64')
+	present <- syms[vapply(syms, exists, logical(1),
+		envir = exports, inherits = FALSE)]
+	if (length(present) > 0 && !environmentIsLocked(exports)){
+		saved <- mget(present, envir = exports, inherits = FALSE)
+		on.exit({
+			for (nm in names(saved)){
+				assign(nm, saved[[nm]], envir = exports)
+			}
+		}, add = TRUE)
+		rm(list = present, envir = exports)
+	}
+	hf <- SNOMEDconcept('Heart failure', SNOMED = sampleSNOMED())
+	hf2 <- c(hf, hf)
+	expect_equal(class(hf2), c('SNOMEDconcept', 'integer64'))
+	expect_equal(length(hf2), 2L)
+	expect_equal(unique(hf2), hf)
+	expect_equal(c(hf, list(1L)), list(bit64::as.integer64('84114007'), 1L))
+	df <- as.data.frame(hf)
+	expect_s3_class(df, 'data.frame')
+	expect_equal(class(df[[1]]), 'integer64')
+	expect_equal(as.character(df[[1]]), '84114007')
+})
+
 test_that('Description for empty SNOMEDconcept object', {
 	setDTthreads(threads = 1)
 	empty <- SNOMEDconcept(integer64(0), SNOMED = sampleSNOMED())

@@ -466,7 +466,7 @@ setdiff.default <- function(x, y){
 #' hf <- SNOMEDconcept('Heart failure', SNOMED = sampleSNOMED())
 #' hf2 <- c(hf, hf)
 c.SNOMEDconcept <- function(...){
-	out <- bit64::c.integer64(...)
+	out <- NextMethod()
 	if (bit64::is.integer64(out)){
 		class(out) <- c('SNOMEDconcept', 'integer64')
 	}
@@ -491,7 +491,7 @@ c.SNOMEDconcept <- function(...){
 #' unique(hf2)
 unique.SNOMEDconcept <- function(x, ...){
 	class(x) <- 'integer64'
-	out <- bit64::unique.integer64(x, ...)
+	out <- unique(x, ...)
 	class(out) <- c('SNOMEDconcept', 'integer64')
 	out
 }
